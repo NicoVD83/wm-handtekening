@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="MailApp">
+  <Id>7f0c2f5e-6a41-4b0e-9d5b-3c1e8a54b2d7</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Kia Waaslandmobiel</ProviderName>
+  <DefaultLocale>nl-NL</DefaultLocale>
+  <DisplayName DefaultValue="Handtekening Waaslandmobiel"/>
+  <Description DefaultValue="Zet automatisch de juiste handtekening onder elke nieuwe mail."/>
+  <IconUrl DefaultValue="https://nicovd83.github.io/wm-handtekening/icoon64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://nicovd83.github.io/wm-handtekening/icoon128.png"/>
+  <SupportUrl DefaultValue="https://www.waaslandmobiel.be"/>
+  <Hosts><Host Name="Mailbox"/></Hosts>
+  <Requirements><Sets DefaultMinVersion="1.1"><Set Name="Mailbox"/></Sets></Requirements>
+  <FormSettings><Form xsi:type="ItemRead"><DesktopSettings><SourceLocation DefaultValue="https://nicovd83.github.io/wm-handtekening/index.html"/><RequestedHeight>250</RequestedHeight></DesktopSettings></Form></FormSettings>
+  <Permissions>ReadWriteItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or"><Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/></Rule>
+  <DisableEntityHighlighting>true</DisableEntityHighlighting>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Description resid="Tip"/>
+      <Requirements><bt:Sets DefaultMinVersion="1.5"><bt:Set Name="Mailbox"/></bt:Sets></Requirements>
+      <Hosts><Host xsi:type="MailHost">
+        <Runtimes><Runtime resid="Autorun"><Override type="javascript" resid="Script"/></Runtime></Runtimes>
+        <DesktopFormFactor><FunctionFile resid="Autorun"/><ExtensionPoint xsi:type="MessageComposeCommandSurface"><OfficeTab id="TabDefault"><Group id="wmGroep"><Label resid="Groep"/><Control xsi:type="Button" id="wmKnop"><Label resid="Knop"/><Supertip><Title resid="Knop"/><Description resid="Tip"/></Supertip><Icon><bt:Image size="16" resid="I16"/><bt:Image size="32" resid="I32"/><bt:Image size="80" resid="I80"/></Icon><Action xsi:type="ExecuteFunction"><FunctionName>wmNieuweMail</FunctionName></Action></Control></Group></OfficeTab></ExtensionPoint><ExtensionPoint xsi:type="LaunchEvent"><LaunchEvents><LaunchEvent Type="OnNewMessageCompose" FunctionName="wmNieuweMail"/></LaunchEvents><SourceLocation resid="Autorun"/></ExtensionPoint></DesktopFormFactor>
+        <MobileFormFactor><ExtensionPoint xsi:type="LaunchEvent"><LaunchEvents><LaunchEvent Type="OnNewMessageCompose" FunctionName="wmNieuweMail"/></LaunchEvents><SourceLocation resid="Autorun"/></ExtensionPoint></MobileFormFactor>
+      </Host></Hosts>
+      <Resources><bt:Images><bt:Image id="I16" DefaultValue="https://nicovd83.github.io/wm-handtekening/icoon16.png"/><bt:Image id="I32" DefaultValue="https://nicovd83.github.io/wm-handtekening/icoon32.png"/><bt:Image id="I80" DefaultValue="https://nicovd83.github.io/wm-handtekening/icoon80.png"/></bt:Images><bt:Urls><bt:Url id="Autorun" DefaultValue="https://nicovd83.github.io/wm-handtekening/index.html"/><bt:Url id="Script" DefaultValue="https://nicovd83.github.io/wm-handtekening/handtekening.js"/></bt:Urls><bt:ShortStrings><bt:String id="Groep" DefaultValue="Waaslandmobiel"/><bt:String id="Knop" DefaultValue="Handtekening"/></bt:ShortStrings><bt:LongStrings><bt:String id="Tip" DefaultValue="Zet de handtekening van Kia Waaslandmobiel onder deze mail."/></bt:LongStrings></Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>
