@@ -14,12 +14,14 @@ function wmNieuweMail(event){var item=Office.context.mailbox.item,af=false;
   function zet(van){var p=wie(van);if(!p)return klaar();
     var m=maak(p,new Date()),i=0;
     function volgende(){
-      if(i>=m.beelden.length)return item.body.setSignatureAsync(m.html,{coercionType:Office.CoercionType.Html},klaar);
+      if(i>=m.beelden.length)return uit(function(){item.body.setSignatureAsync(m.html,{coercionType:Office.CoercionType.Html},klaar);});
       var n=m.beelden[i++];
       item.addFileAttachmentFromBase64Async(BEELD[n],n,{isInline:true},function(r){
         if(r.status!==Office.AsyncResultStatus.Succeeded)return klaar(); /* mislukt: eigen handtekening blijft staan */
         volgende();});}
-    if(item.disableClientSignatureAsync)item.disableClientSignatureAsync(volgende);else volgende();}
+    volgende();}
+  /* pas als alle beelden klaar zijn gaat de oude handtekening eraf */
+  function uit(f){if(item.disableClientSignatureAsync)item.disableClientSignatureAsync(function(){f();});else f();}
   try{item.from.getAsync(function(r){zet(r.status===Office.AsyncResultStatus.Succeeded&&r.value?r.value.emailAddress:'');});}catch(e){try{zet('');}catch(f){klaar();}}
 }
 if(typeof Office!=='undefined'){if(Office.onReady)Office.onReady();Office.actions.associate('wmNieuweMail',wmNieuweMail);}
