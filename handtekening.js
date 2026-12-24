@@ -24,9 +24,12 @@ function wmNieuweMail(event){var item=Office.context.mailbox.item,af=false;
   function klaar(){if(!af){af=true;event.completed();}}
   function nico(){var u=Office.context.mailbox.userProfile;return (u&&u.emailAddress||'').toLowerCase()==='nico@waaslandmobiel.be';}
   function zet(van){var N=nvd(van),p=N||wie(van);if(!p)return klaar();
-    /* Nico heeft een vaste handtekening in Outlook: staat die aan, dan niets doen. Staat ze uit, dan plaatsen we ze toch. */
-    if(nico()&&!N&&item.isClientSignatureEnabledAsync)return item.isClientSignatureEnabledAsync(function(r){
-      if(r.status===Office.AsyncResultStatus.Succeeded&&r.value)return klaar();
+    /* Nico heeft een vaste handtekening in Outlook. Staat ze al boven de geciteerde mail, dan niets doen. Anders plaatsen we ze. */
+    if(nico()&&!N)return item.body.getAsync(Office.CoercionType.Html,function(r){
+      var h=r.status===Office.AsyncResultStatus.Succeeded&&r.value||'';
+      var k=h.search(/id="?(divRplyFwdMsg|appendonsend|mail-editor-reference)|border-top:\s*solid #(E1E1E1|B5C4DF)|<hr/i);
+      if(k>=0)h=h.slice(0,k);
+      if(h.indexOf('0497 48 50 23')>=0)return klaar();
       plaats(p,N);});
     plaats(p,N);}
   function plaats(p,N){
