@@ -5,7 +5,6 @@ var BEELD={"wm1.png": "iVBORw0KGgoAAAANSUhEUgAAAXQAAACgCAYAAAAcu5feAACCbElEQVR4X
 function periode(d){var n=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
   return n<20270101?'kerst':n<20270108?'nieuwjaar':n<20270116?'nieuwjaar8':n<20270201?'salon':'gewoon';}
 function wie(van){var u=Office.context.mailbox.userProfile;var ik=(u&&u.emailAddress||'').toLowerCase();van=(van||ik).toLowerCase();
-  if(ik==='nico@waaslandmobiel.be')return null; /* vaste handtekening in Outlook zelf */
   if(MENSEN[van])return MENSEN[van];
   return /@waaslandmobiel\.be$/.test(van)?MENSEN[ik]||null:null;}
 function maak(p,d){var s=SJABLOON[periode(d)+(p[1]?'':'_zf')];
@@ -23,7 +22,14 @@ function nvd(van){var u=Office.context.mailbox.userProfile;var ik=(u&&u.emailAdd
 /*NVD-EIND*/
 function wmNieuweMail(event){var item=Office.context.mailbox.item,af=false;
   function klaar(){if(!af){af=true;event.completed();}}
+  function nico(){var u=Office.context.mailbox.userProfile;return (u&&u.emailAddress||'').toLowerCase()==='nico@waaslandmobiel.be';}
   function zet(van){var N=nvd(van),p=N||wie(van);if(!p)return klaar();
+    /* Nico heeft een vaste handtekening in Outlook: staat die aan, dan niets doen. Staat ze uit, dan plaatsen we ze toch. */
+    if(nico()&&!N&&item.isClientSignatureEnabledAsync)return item.isClientSignatureEnabledAsync(function(r){
+      if(r.status===Office.AsyncResultStatus.Succeeded&&r.value)return klaar();
+      plaats(p,N);});
+    plaats(p,N);}
+  function plaats(p,N){
     var m=N||maak(p,new Date()),nog=m.beelden.length,mis=false;
     /* alle beelden tegelijk toevoegen, dat gaat sneller */
     m.beelden.forEach(function(n){
@@ -33,9 +39,9 @@ function wmNieuweMail(event){var item=Office.context.mailbox.item,af=false;
         if(mis)return klaar(); /* mislukt: eigen handtekening blijft staan */
         uit(function(){item.body.setSignatureAsync(m.html,{coercionType:Office.CoercionType.Html},klaar);});});});}
   /* pas als alle beelden klaar zijn gaat de oude handtekening eraf */
-  function uit(f){var u=Office.context.mailbox.userProfile;
-    /* Nico heeft een vaste handtekening: die nooit uitschakelen */
-    if((u&&u.emailAddress||'').toLowerCase()==='nico@waaslandmobiel.be')return f();
+  function uit(f){
+    /* de vaste handtekening van Nico nooit uitschakelen */
+    if(nico())return f();
     if(item.disableClientSignatureAsync)item.disableClientSignatureAsync(function(){f();});else f();}
   try{item.from.getAsync(function(r){zet(r.status===Office.AsyncResultStatus.Succeeded&&r.value?r.value.emailAddress:'');});}catch(e){try{zet('');}catch(f){klaar();}}
 }
